@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Diet Recommendation Bot{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <h2>🥗 Diet Bot</h2>
+        </div>
+        <div class="navbar-menu">
+            <a href="{{ url_for('dashboard') }}" class="nav-item active">Dashboard</a>
+            <a href="{{ url_for('profile') }}" class="nav-item">Profile</a>
+            <a href="{{ url_for('dietplan') }}" class="nav-item">Diet Plan</a>
+            <a href="{{ url_for('logout') }}" class="nav-item logout">Logout</a>
+        </div>
+        <div class="navbar-user">
+            <span>👤 {{ user.username }}</span>
+        </div>
+    </nav>
+    
+    <div class="main-content">
+        <div class="welcome-section">
+            <h1>Welcome, {{ user.username }}! 👋</h1>
+            <p>Your personalized diet recommendation dashboard</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3>BMI Status</h3>
+                    {% if profile and profile.bmi %}
+                        <p class="stat-value">{{ profile.bmi }}</p>
+                        <p class="stat-label">
+                            {% if profile.bmi < 18.5 %}
+                                Underweight
+                            {% elif profile.bmi < 25 %}
+                                Normal
+                            {% elif profile.bmi < 30 %}
+                                Overweight
+                            {% else %}
+                                Obese
+                            {% endif %}
+                        </p>
+                    {% else %}
+                        <p class="stat-value">--</p>
+                        <p class="stat-label">Complete your profile</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <h3>Weight Goal</h3>
+                    {% if profile and profile.weight_goal %}
+                        <p class="stat-value">{{ profile.weight_goal|title }}</p>
+                        <p class="stat-label">Current Goal</p>
+                    {% else %}
+                        <p class="stat-value">--</p>
+                        <p class="stat-label">Set your goal</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🥗</div>
+                <div class="stat-content">
+                    <h3>Diet Plan</h3>
+                    {% if profile and profile.diet_plan %}
+                        <p class="stat-value">Active</p>
+                        <p class="stat-label">7-day plan ready</p>
+                    {% else %}
+                        <p class="stat-value">Pending</p>
+                        <p class="stat-label">Complete profile first</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">💪</div>
+                <div class="stat-content">
+                    <h3>Active Days</h3>
+                    {% if profile and profile.active_days %}
+                        <p class="stat-value">{{ profile.active_days }}/7</p>
+                        <p class="stat-label">Days per week</p>
+                    {% else %}
+                        <p class="stat-value">--</p>
+                        <p class="stat-label">Update your profile</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-section">
+            <h2>Quick Actions</h2>
+            <div class="action-cards">
+                {% if not profile or not profile.name %}
+                <div class="action-card highlight">
+                    <h3>📝 Complete Your Profile</h3>
+                    <p>Get started by filling out your profile information to receive personalized diet recommendations.</p>
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary">Complete Profile</a>
+                </div>
+                {% else %}
+                <div class="action-card">
+                    <h3>👤 Update Profile</h3>
+                    <p>Keep your information up to date for the best recommendations.</p>
+                    <a href="{{ url_for('profile') }}" class="btn btn-secondary">Edit Profile</a>
+                </div>
+                {% endif %}
+                
+                {% if profile and profile.diet_plan %}
+                <div class="action-card">
+                    <h3>🥗 View Diet Plan</h3>
+                    <p>Check your personalized 7-day diet plan and make adjustments as needed.</p>
+                    <a href="{{ url_for('dietplan') }}" class="btn btn-primary">View Plan</a>
+                </div>
+                {% else %}
+                <div class="action-card">
+                    <h3>🤖 Use Chatbot</h3>
+                    <p>Let our AI assistant help you fill out your profile through conversation.</p>
+                    <a href="{{ url_for('profile') }}#chatbot" class="btn btn-secondary">Start Chat</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>About Your Diet Journey</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🎯 Personalized Plans</h3>
+                    <p>Get customized diet recommendations based on your BMI, goals, and preferences.</p>
+                </div>
+                <div class="info-card">
+                    <h3>📊 Track Progress</h3>
+                    <p>Monitor your health metrics and adjust your plan as you progress.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🤖 AI Assistant</h3>
+                    <p>Use our chatbot to quickly fill your profile or get diet suggestions.</p>
+                </div>
+                <div class="info-card">
+                    <h3>✏️ Flexible Editing</h3>
+                    <p>Customize your diet plan manually to match your preferences.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

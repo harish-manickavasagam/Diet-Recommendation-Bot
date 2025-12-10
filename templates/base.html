@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Diet Recommendation Bot{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block content %}{% endblock %}
+    
+    <!-- Floating Gemini Chatbot Widget -->
+    <div id="gemini-chatbot-widget" class="chatbot-widget">
+        <!-- Chat Toggle Button -->
+        <button id="chatbot-toggle" class="chatbot-toggle" onclick="toggleChatbot()">
+            <span class="chatbot-icon">🤖</span>
+            <span class="chatbot-close-icon" style="display: none;">✕</span>
+        </button>
+        
+        <!-- Chat Window -->
+        <div id="chatbot-window" class="chatbot-window" style="display: none;">
+            <!-- Chat Header -->
+            <div class="chatbot-header">
+                <div class="chatbot-header-content">
+                    <div class="chatbot-avatar">🤖</div>
+                    <div class="chatbot-info">
+                        <div class="chatbot-title">DietBot AI</div>
+                        <div class="chatbot-status">Online • Powered by Gemini</div>
+                    </div>
+                </div>
+                <button class="chatbot-minimize" onclick="toggleChatbot()">−</button>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="chatbot-message bot-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-bubble">
+                        <p>Hi! I'm your DietBot AI assistant powered by Gemini. Ask me anything about nutrition, diet plans, healthy eating, or fitness! 🥗</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Input -->
+            <div class="chatbot-input-container">
+                <input 
+                    type="text" 
+                    id="chatbot-input" 
+                    class="chatbot-input" 
+                    placeholder="Ask me about diet and nutrition..."
+                    onkeypress="handleChatbotKeyPress(event)"
+                />
+                <button id="chatbot-send" class="chatbot-send-btn" onclick="sendGeminiMessage()">
+                    <span>Send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot State
+        let chatbotOpen = false;
+        
+        // Toggle Chatbot
+        function toggleChatbot() {
+            chatbotOpen = !chatbotOpen;
+            const window = document.getElementById('chatbot-window');
+            const icon = document.querySelector('.chatbot-icon');
+            const closeIcon = document.querySelector('.chatbot-close-icon');
+            
+            if (chatbotOpen) {
+                window.style.display = 'flex';
+                icon.style.display = 'none';
+                closeIcon.style.display = 'block';
+                document.getElementById('chatbot-input').focus();
+            } else {
+                window.style.display = 'none';
+                icon.style.display = 'block';
+                closeIcon.style.display = 'none';
+            }
+        }
+        
+        // Handle Enter Key
+        function handleChatbotKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendGeminiMessage();
+            }
+        }
+        
+        // Send Message to Gemini
+        async function sendGeminiMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            const typingId = addTypingIndicator();
+            
+            try {
+                // Send to backend
+                const response = await fetch('/gemini_chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                // Remove typing indicator
+                removeTypingIndicator(typingId);
+                
+                // Add bot response
+                if (data.response) {
+                    addChatMessage(data.response, 'bot');
+                } else if (data.error) {
+                    addChatMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                removeTypingIndicator(typingId);
+                addChatMessage('Sorry, I\'m having trouble connecting. Please try again later.', 'bot');
+            }
+        }
+        
+        // Add Message to Chat
+        function addChatMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chatbot-message ${sender}-message`;
+            
+            if (sender === 'bot') {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-bubble">
+                        <p>${formatMessage(text)}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">
+                        <p>${escapeHtml(text)}</p>
+                    </div>
+                    <div class="message-avatar">👤</div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        // Add Typing Indicator
+        function addTypingIndicator() {
+            const messagesContainer = document.getElementById('chatbot-messages');
+            const typingDiv = document.createElement('div');
+            const typingId = 'typing-' + Date.now();
+            typingDiv.id = typingId;
+            typingDiv.className = 'chatbot-message bot-message';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble typing-bubble">
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return typingId;
+        }
+        
+        // Remove Typing Indicator
+        function removeTypingIndicator(typingId) {
+            const element = document.getElementById(typingId);
+            if (element) {
+                element.remove();
+            }
+        }
+        
+        // Format Message (preserve line breaks, handle markdown-like formatting)
+        function formatMessage(text) {
+            return escapeHtml(text)
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

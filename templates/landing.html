@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DietBot AI - Your Personal Nutrition Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-page">
+    <!-- Navigation -->
+    <nav class="landing-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🥗</span>
+                <span class="brand-text">DietBot AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#try-it">Try It</a>
+                <a href="{{ url_for('login') }}" class="btn-signin">Sign In</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Your Personal <span class="gradient-text">AI</span><br>
+                    <span class="gradient-text-purple">Nutrition Assistant</span>
+                </h1>
+                <p class="hero-description">
+                    Get personalized diet plans powered by artificial intelligence. 
+                    Start your journey to better health with expert-level nutrition 
+                    guidance available 24/7.
+                </p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary-large">
+                        🚀 Get Started Free
+                    </a>
+                    <button class="btn btn-secondary-large" onclick="scrollToDemo()">
+                        ▶️ Try Demo
+                    </button>
+                </div>
+                
+                <!-- Stats -->
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">10,000+</div>
+                        <div class="stat-label">USERS HELPED</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">SUCCESS RATE</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">AI AVAILABLE</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Demo -->
+            <div class="hero-demo">
+                <div class="demo-card">
+                    <div class="demo-header">
+                        <div class="demo-avatar">🤖</div>
+                        <div class="demo-info">
+                            <div class="demo-name">DietBot AI</div>
+                            <div class="demo-status">Online</div>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-messages">
+                        <div class="demo-message bot-msg">
+                            <div class="msg-avatar">🤖</div>
+                            <div class="msg-content">
+                                Hello! I'm your personal nutrition assistant. 
+                                How can I help you achieve your health goals today?
+                            </div>
+                        </div>
+                        
+                        <div class="demo-message user-msg">
+                            <div class="msg-content">
+                                I want to lose weight and eat healthier
+                            </div>
+                            <div class="msg-avatar">👤</div>
+                        </div>
+                        
+                        <div class="demo-message bot-msg">
+                            <div class="msg-avatar">🤖</div>
+                            <div class="msg-content">
+                                Creating your personalized diet plan...
+                                <div class="typing-indicator">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="section-container">
+            <h2 class="section-title">Powerful Features</h2>
+            <p class="section-subtitle">Everything you need for your nutrition journey</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Personalized Plans</h3>
+                    <p>Custom diet plans based on your BMI, goals, and preferences</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Assistant</h3>
+                    <p>24/7 intelligent chatbot to guide your nutrition journey</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>BMI Calculator</h3>
+                    <p>Automatic BMI calculation with smart recommendations</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>7-Day Plans</h3>
+                    <p>Complete weekly meal plans with calorie tracking</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">✏️</div>
+                    <h3>Fully Editable</h3>
+                    <p>Customize any meal to match your preferences</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🥗</div>
+                    <h3>Diet Preferences</h3>
+                    <p>Vegetarian, non-vegetarian, and vegan options</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-section">
+        <div class="section-container">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">Get started in 3 simple steps</p>
+            
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Create Account</h3>
+                    <p>Sign up for free in seconds</p>
+                </div>
+                
+                <div class="step-arrow">→</div>
+                
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Complete Profile</h3>
+                    <p>Tell us about your goals and preferences</p>
+                </div>
+                
+                <div class="step-arrow">→</div>
+                
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Get Your Plan</h3>
+                    <p>Receive personalized diet recommendations</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="try-it" class="cta-section">
+        <div class="cta-container">
+            <h2 class="cta-title">Ready to Transform Your Health?</h2>
+            <p class="cta-description">Join thousands of users achieving their health goals with AI-powered nutrition</p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('register') }}" class="btn btn-primary-large">
+                    Get Started Free
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary-large">
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon">🥗</span>
+                <span class="brand-text">DietBot AI</span>
+            </div>
+            <p class="footer-text">Your Personal AI Nutrition Assistant</p>
+            <p class="footer-copyright">© 2025 DietBot AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function scrollToDemo() {
+            document.querySelector('.hero-demo').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Animate typing indicator
+        const typingIndicator = document.querySelector('.typing-indicator');
+        if (typingIndicator) {
+            setInterval(() => {
+                typingIndicator.style.opacity = typingIndicator.style.opacity === '0' ? '1' : '0';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Diet Plan - Diet Recommendation Bot{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <h2>🥗 Diet Bot</h2>
+        </div>
+        <div class="navbar-menu">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">Dashboard</a>
+            <a href="{{ url_for('profile') }}" class="nav-item">Profile</a>
+            <a href="{{ url_for('dietplan') }}" class="nav-item active">Diet Plan</a>
+            <a href="{{ url_for('logout') }}" class="nav-item logout">Logout</a>
+        </div>
+        <div class="navbar-user">
+            <span>👤 {{ user.username }}</span>
+        </div>
+    </nav>
+    
+    <div class="main-content">
+        <div class="dietplan-header">
+            <h1>Your 7-Day Diet Plan 🥗</h1>
+            <p>Personalized meal plan based on your profile</p>
+        </div>
+        
+        <div class="profile-summary">
+            <div class="summary-item">
+                <strong>BMI:</strong> {{ profile.bmi }}
+            </div>
+            <div class="summary-item">
+                <strong>Goal:</strong> {{ profile.weight_goal|title }}
+            </div>
+            <div class="summary-item">
+                <strong>Preference:</strong> {{ profile.diet_preference|title }}
+            </div>
+            <div class="summary-item">
+                <strong>Daily Calories:</strong> 
+                {% set calories = diet_plan.Monday.calories if diet_plan else 0 %}
+                {{ calories }} kcal
+            </div>
+        </div>
+        
+        <div class="dietplan-actions">
+            <button onclick="toggleEditMode()" class="btn btn-secondary" id="editBtn">✏️ Edit Plan</button>
+            <button onclick="saveDietPlan()" class="btn btn-primary" id="saveBtn" style="display: none;">💾 Save Changes</button>
+            <button onclick="cancelEdit()" class="btn btn-danger" id="cancelBtn" style="display: none;">❌ Cancel</button>
+            <button onclick="window.print()" class="btn btn-secondary">🖨️ Print</button>
+        </div>
+        
+        <div class="diet-plan-container">
+            {% for day, meals in diet_plan.items() %}
+            <div class="day-card">
+                <div class="day-header">
+                    <h2>{{ day }}</h2>
+                    <span class="calories-badge">{{ meals.calories }} kcal</span>
+                </div>
+                
+                <div class="meals-grid">
+                    <div class="meal-card">
+                        <div class="meal-icon">🌅</div>
+                        <h3>Breakfast</h3>
+                        <p class="meal-content" contenteditable="false" data-day="{{ day }}" data-meal="breakfast">{{ meals.breakfast }}</p>
+                    </div>
+                    
+                    <div class="meal-card">
+                        <div class="meal-icon">☀️</div>
+                        <h3>Lunch</h3>
+                        <p class="meal-content" contenteditable="false" data-day="{{ day }}" data-meal="lunch">{{ meals.lunch }}</p>
+                    </div>
+                    
+                    <div class="meal-card">
+                        <div class="meal-icon">🍎</div>
+                        <h3>Snack</h3>
+                        <p class="meal-content" contenteditable="false" data-day="{{ day }}" data-meal="snack">{{ meals.snack }}</p>
+                    </div>
+                    
+                    <div class="meal-card">
+                        <div class="meal-icon">🌙</div>
+                        <h3>Dinner</h3>
+                        <p class="meal-content" contenteditable="false" data-day="{{ day }}" data-meal="dinner">{{ meals.dinner }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="diet-tips">
+            <h2>💡 Health Tips</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h3>💧 Stay Hydrated</h3>
+                    <p>Drink at least 8 glasses of water daily</p>
+                </div>
+                <div class="tip-card">
+                    <h3>🏃 Exercise Regularly</h3>
+                    <p>Aim for {{ profile.active_days }} days of activity per week</p>
+                </div>
+                <div class="tip-card">
+                    <h3>😴 Get Enough Sleep</h3>
+                    <p>7-8 hours of quality sleep is essential</p>
+                </div>
+                <div class="tip-card">
+                    <h3>🍽️ Portion Control</h3>
+                    <p>Eat mindfully and avoid overeating</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let editMode = false;
+let originalPlan = {};
+
+function toggleEditMode() {
+    editMode = true;
+    const mealContents = document.querySelectorAll('.meal-content');
+    mealContents.forEach(content => {
+        content.contentEditable = true;
+        content.classList.add('editable');
+        originalPlan[content.dataset.day + '-' + content.dataset.meal] = content.textContent;
+    });
+    
+    document.getElementById('editBtn').style.display = 'none';
+    document.getElementById('saveBtn').style.display = 'inline-block';
+    document.getElementById('cancelBtn').style.display = 'inline-block';
+}
+
+function cancelEdit() {
+    editMode = false;
+    const mealContents = document.querySelectorAll('.meal-content');
+    mealContents.forEach(content => {
+        content.contentEditable = false;
+        content.classList.remove('editable');
+        const key = content.dataset.day + '-' + content.dataset.meal;
+        if (originalPlan[key]) {
+            content.textContent = originalPlan[key];
+        }
+    });
+    
+    document.getElementById('editBtn').style.display = 'inline-block';
+    document.getElementById('saveBtn').style.display = 'none';
+    document.getElementById('cancelBtn').style.display = 'none';
+    originalPlan = {};
+}
+
+function saveDietPlan() {
+    const mealContents = document.querySelectorAll('.meal-content');
+    const updatedPlan = {};
+    
+    mealContents.forEach(content => {
+        const day = content.dataset.day;
+        const meal = content.dataset.meal;
+        const value = content.textContent.trim();
+        
+        if (!updatedPlan[day]) {
+            updatedPlan[day] = {};
+        }
+        updatedPlan[day][meal] = value;
+    });
+    
+    // Add calories to each day
+    const caloriesBadges = document.querySelectorAll('.calories-badge');
+    caloriesBadges.forEach((badge, index) => {
+        const day = Object.keys(updatedPlan)[index];
+        const calories = parseInt(badge.textContent);
+        updatedPlan[day].calories = calories;
+    });
+    
+    // Send to server
+    fetch('/update_dietplan', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ diet_plan: updatedPlan })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Diet plan updated successfully!');
+            cancelEdit();
+        } else {
+            alert('Error updating diet plan');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating diet plan');
+    });
+}
+</script>
+
+<style>
+@media print {
+    .navbar, .dietplan-actions, .diet-tips {
+        display: none;
+    }
+    
+    .day-card {
+        page-break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}
